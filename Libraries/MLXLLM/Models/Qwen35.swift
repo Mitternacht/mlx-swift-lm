@@ -1299,6 +1299,11 @@ public class Qwen35Model: Module, LLMModel, KVCacheDimensionProvider {
     public let vocabularySize: Int
     public let kvHeads: [Int]
 
+    /// Qwen3.5 checkpoints ship a vision tower that this text-only model drops in
+    /// `Qwen35Checkpoint.prepareTarget`. Excluding it here means the loader never reads it:
+    /// for Qwen3.5-4B 4-bit that is 636 MiB less I/O on every load and a lower peak while loading.
+    public var excludedCheckpointNamespaces: [String] { ["vision_tower", "model.visual", "visual"] }
+
     @ModuleInfo(key: "language_model") var languageModel: Qwen35TextModel
 
     public init(_ args: Qwen35Configuration) {
